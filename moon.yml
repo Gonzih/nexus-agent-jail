@@ -1,0 +1,84 @@
+# https://moonrepo.dev/docs/config/project
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+type: 'application'
+language: 'rust'
+stack: 'backend'
+platform: 'system'
+
+project:
+  name: 'agent-jail'
+  description: 'Observable sandbox for autonomous agents — syscall/fs/net microscope + snapshot/branch'
+  channel: '#amai-infra'
+  maintainers: ['@amai-labs']
+
+tags:
+  - 'rust'
+  - 'service'
+  - 'sandbox'
+  - 'isolation'
+  - 'port-8082'
+
+fileGroups:
+  sources:
+    - 'src/**/*.rs'
+  tests:
+    - 'tests/**/*.rs'
+  scripts:
+    - 'tests/integration/scripts/**/*'
+  configs:
+    - 'Cargo.toml'
+    - 'Cargo.lock'
+
+tasks:
+  build:
+    command: 'cargo build --release'
+    inputs:
+      - '@group(sources)'
+      - '@group(configs)'
+    outputs:
+      - 'target/release/agent-jail'
+
+  check:
+    command: 'cargo check'
+    inputs:
+      - '@group(sources)'
+      - '@group(configs)'
+
+  test:
+    command: 'cargo test'
+    inputs:
+      - '@group(sources)'
+      - '@group(tests)'
+      - '@group(scripts)'
+      - '@group(configs)'
+
+  test-integration:
+    command: 'cargo test --test integration'
+    inputs:
+      - '@group(sources)'
+      - '@group(tests)'
+      - '@group(scripts)'
+      - '@group(configs)'
+
+  lint:
+    command: 'cargo clippy -- -D warnings'
+    inputs:
+      - '@group(sources)'
+      - '@group(configs)'
+
+  fmt:
+    command: 'cargo fmt --check'
+    inputs:
+      - '@group(sources)'
+
+  fmt-fix:
+    command: 'cargo fmt'
+    local: true
+
+  docker:
+    command: 'docker build -t amai/agent-jail .'
+    inputs:
+      - 'Dockerfile'
+      - '@group(sources)'
+      - '@group(configs)'
