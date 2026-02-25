@@ -21,6 +21,7 @@ FROM debian:trixie-slim
 
 RUN apt-get update && apt-get install -y \
     ca-certificates \
+    curl \
     iproute2 \
     iptables \
     criu \
